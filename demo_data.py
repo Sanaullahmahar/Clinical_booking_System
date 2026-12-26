@@ -5,12 +5,12 @@ import random
 
 import booking as bk
 
-NAMES = ["Sample Ahmed", "Sample Fatima", "Sample Bilal", "Sample Zainab", "Sample Omar", "Sample Maryam",
-         "Sample Hamza", "Sample Sana", "Sample Usman", "Sample Iqra", "Sample Danish", "Sample Noor"]
+NAMES = ["Ahmed Raza", "Fatima Noor", "Bilal Hussain", "Zainab Tariq", "Omar Siddiqui", "Maryam Khalid",
+         "Hamza Sheikh", "Sana Javed", "Usman Ghani", "Iqra Aslam", "Danish Iqbal", "Noor Fatima"]
 
 if __name__ == "__main__":
-    if any(bk.list_bookings(search="Sample")):
-        raise SystemExit("Sample bookings are already there.")
+    if any(bk.list_bookings(search="0300000")):
+        raise SystemExit("Bookings are already there.")
     days = bk.open_days()[:4]
     made = 0
     for i, name in enumerate(NAMES):
