@@ -1,0 +1,57 @@
+{
+  "name": "Zivora Dental Studio",
+  "headline": "Pick a time. We'll keep the chair free.",
+  "intro": "Checkups, cleaning, fillings and braces in Clifton, Karachi. See who is free, then book in under a minute.",
+  "address": "2nd Floor, 14 Example Lane, Clifton, Karachi",
+  "phone": "(021) 000-0000",
+  "footer_note": "Portfolio project. This clinic, its doctors and its contact details are fictional.",
+  "timezone": "Asia/Karachi",
+  "country_code": "92",
+  "days_ahead": 21,
+  "slot_step_minutes": 30,
+  "max_active_bookings_per_phone": 3,
+  "services": [
+    {"name": "Checkup", "minutes": 30, "price": "Rs 1,500", "about": "Full examination and a written treatment plan."},
+    {"name": "Teeth cleaning", "minutes": 45, "price": "Rs 5,000", "about": "Scaling and polishing for both arches."},
+    {"name": "Filling", "minutes": 45, "price": "From Rs 4,000", "about": "Tooth-coloured filling. Price depends on size."},
+    {"name": "Whitening", "minutes": 60, "price": "Rs 18,000", "about": "In-clinic whitening, done in one visit."},
+    {"name": "Braces consultation", "minutes": 30, "price": "Rs 2,500", "about": "Options, timeline and total cost explained."}
+  ],
+  "doctors": [
+    {
+      "name": "Dr. Hina Farooqi", "role": "General dentist",
+      "services": ["Checkup", "Teeth cleaning", "Filling"],
+      "hours": {
+        "Monday": [["10:00", "14:00"], ["15:00", "18:00"]],
+        "Tuesday": [["10:00", "14:00"], ["15:00", "18:00"]],
+        "Wednesday": [["10:00", "14:00"], ["15:00", "18:00"]],
+        "Thursday": [["10:00", "14:00"], ["15:00", "18:00"]],
+        "Friday": [["10:00", "13:00"], ["15:00", "18:00"]]
+      }
+    },
+    {
+      "name": "Dr. Saad Mirza", "role": "Cosmetic dentist",
+      "services": ["Whitening", "Teeth cleaning", "Checkup"],
+      "hours": {
+        "Tuesday": [["14:00", "20:00"]],
+        "Thursday": [["14:00", "20:00"]],
+        "Saturday": [["11:00", "17:00"]]
+      }
+    },
+    {
+      "name": "Dr. Areeba Lodhi", "role": "Orthodontist",
+      "services": ["Braces consultation"],
+      "hours": {
+        "Monday": [["16:00", "20:00"]],
+        "Wednesday": [["16:00", "20:00"]],
+        "Saturday": [["11:00", "15:00"]]
+      }
+    }
+  ],
+  "faqs": [
+    {"q": "How do I pay?", "a": "Pay at the clinic by cash, card or bank transfer. You pay nothing when you book."},
+    {"q": "When should I arrive?", "a": "Please come 10 minutes early. On a first visit, bring a list of any medicines you take."},
+    {"q": "Can I change my appointment?", "a": "Yes. Use your booking code and phone number under My booking, any time before the appointment starts."},
+    {"q": "Do you treat children?", "a": "Yes, from age 4. A parent or guardian must stay with the child."}
+  ]
+}

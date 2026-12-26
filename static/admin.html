@@ -1,0 +1,123 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Appointments</title>
+<style>
+  :root { --ink:#3a1020; --action:#8e1b3a; --gum:#f6c3c8; --mint:#d3eee1; --line:#e3cdd1; --muted:#75525c; }
+  * { box-sizing:border-box; }
+  body { margin:0; color:var(--ink); font:16px/1.5 Figtree, system-ui, sans-serif; }
+  header { background:var(--gum); padding:16px 24px; display:flex; gap:12px 24px; flex-wrap:wrap; align-items:center; justify-content:space-between; }
+  h1 { font-size:20px; margin:0; } h2 { font-size:22px; margin:0; } h3 { font-size:17px; margin:0 0 12px; }
+  main { max-width:1240px; margin:auto; padding:24px; display:grid; grid-template-columns:1fr 270px; gap:40px; align-items:start; }
+  main > * { min-width:0; }
+  .tools { display:flex; gap:8px; flex-wrap:wrap; align-items:center; margin-bottom:8px; }
+  .tools h2 { margin-right:auto; }
+  input, select, button { font:inherit; color:inherit; padding:8px 12px; border-radius:7px; border:1px solid #a47f88; background:#fff; }
+  button { cursor:pointer; color:var(--action); border-color:var(--action); font-weight:600; }
+  button.small { font-size:14px; padding:4px 10px; }
+  .table { overflow-x:auto; }
+  table { width:100%; border-collapse:collapse; }
+  th { text-align:left; font-size:14px; color:var(--muted); font-weight:400; }
+  th, td { padding:11px 14px 11px 0; border-bottom:1px solid var(--line); vertical-align:top; }
+  td:first-child { font-weight:600; white-space:nowrap; }
+  small { display:block; color:var(--muted); font-size:14px; }
+  .state { padding:2px 9px; border-radius:5px; font-size:14px; white-space:nowrap; background:var(--gum); }
+  .completed { background:var(--mint); } .cancelled { background:#e8e6e7; } .no_show { background:#ffe3b0; }
+  .acts { display:flex; gap:6px; flex-wrap:wrap; }
+  aside form { display:grid; gap:8px; margin-bottom:16px; }
+  aside li { display:flex; justify-content:space-between; gap:8px; padding-block:8px; border-top:1px solid var(--line); font-size:15px; }
+  aside ul { list-style:none; margin:0; padding:0; }
+  #note { min-height:24px; margin:0 0 12px; color:var(--muted); }
+  :focus-visible { outline:3px solid #1f7a5a; outline-offset:2px; }
+  @media (max-width:860px) { main { grid-template-columns:1fr; padding:16px; } }
+</style>
+</head>
+<body>
+<header><h1 id="clinic">Appointments</h1>
+  <form id="find"><input id="search" type="search" placeholder="Name, phone or code" aria-label="Search bookings"> <button>Search</button></form>
+</header>
+<main>
+  <div>
+    <div class="tools"><h2 id="heading"></h2>
+      <button id="prev" aria-label="Previous day">Previous</button><input type="date" id="date" aria-label="Date"><button id="next" aria-label="Next day">Next</button><button id="today">Today</button></div>
+    <p id="note" role="status"></p>
+    <div class="table"><table><thead><tr><th>Time</th><th>Patient</th><th>Service</th><th>Status</th><th>Actions</th></tr></thead><tbody id="rows"></tbody></table></div>
+  </div>
+  <aside><h3>Doctor's day off</h3>
+    <form id="off"><select id="doctor" aria-label="Doctor"></select><input type="date" id="offdate" required aria-label="Day off date"><button>Add day off</button></form>
+    <ul id="offlist"></ul>
+  </aside>
+</main>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => { const n = document.createElement(tag); if (cls) n.className = cls; if (text) n.textContent = text; return n; };
+const clock = t => new Date("2000-01-01T" + t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const day = d => new Date(d + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const LABEL = { booked: "Booked", completed: "Completed", no_show: "No-show", cancelled: "Cancelled" };
+let today = "", searching = "", latest = 0;
+
+async function api(path, data) {
+  const res = await fetch("/api/admin/" + path, data && { method: "POST", body: JSON.stringify(data),
+    headers: { "Content-Type": "application/json", "X-Staff": "1" } });
+  const out = await res.json().catch(() => ({}));
+  if (!res.ok) throw new Error(typeof out.detail === "string" ? out.detail : "That didn't work. Try again.");
+  return out;
+}
+const act = async (work, done) => {
+  try { const out = await work(); await load(); if (done) $("note").textContent = done(out); }
+  catch (e) { $("note").textContent = e.message; }
+};
+function row(b) {
+  const tr = el("tr"), when = el("td", "", clock(b.time)), who = el("td", "", b.name), what = el("td", "", b.service);
+  const state = el("td"), acts = el("td"), box = el("div", "acts");
+  when.append(el("small", "", searching ? day(b.date) : b.minutes + " min"));
+  who.append(el("small", "", `${b.phone}, code ${b.code}`)); what.append(el("small", "", b.doctor));
+  state.append(el("span", "state " + b.status, LABEL[b.status]));
+  const button = (text, status, ask) => {
+    const n = el("button", "small", text);
+    n.setAttribute("aria-label", `${text}: ${b.name}`);
+    n.onclick = () => (!ask || confirm(ask)) && act(() => api("status", { id: b.id, status }));
+    box.append(n);
+  };
+  if (b.status === "booked") {
+    button("Completed", "completed"); button("No-show", "no_show");
+    button("Cancel", "cancelled", `Cancel ${b.name}'s appointment? This can't be undone. The patient is not told automatically.`);
+  } else if (b.status !== "cancelled") button("Undo", "booked");
+  acts.append(box); tr.append(when, who, what, state, acts);
+  return tr;
+}
+async function load() {
+  const mine = ++latest;
+  const d = await api("bookings?" + new URLSearchParams(searching ? { search: searching } : { date: $("date").value }));
+  if (mine !== latest) return;
+  if (!today) { today = $("date").value = d.today; $("doctor").replaceChildren(...d.doctors.map(n => new Option(n, n))); $("offdate").min = today; }
+  $("clinic").textContent = d.clinic;
+  $("heading").textContent = searching ? `Results for "${searching}"` : day($("date").value);
+  const count = s => d.bookings.filter(b => b.status === s).length;
+  $("note").textContent = d.bookings.length
+    ? Object.keys(LABEL).filter(count).map(s => `${count(s)} ${LABEL[s].toLowerCase()}`).join(", ")
+    : searching ? "Nothing found. Try part of the name or phone number." : "No appointments on this day.";
+  $("rows").replaceChildren(...d.bookings.map(row));
+  $("offlist").replaceChildren(...d.days_off.map(o => {
+    const li = el("li", "", `${o.doctor}, ${day(o.date)}`), x = el("button", "small", "Remove");
+    x.onclick = () => act(() => api("day-off", { ...o, off: false }));
+    li.append(x); return li;
+  }));
+}
+const go = date => { if (!date) return; $("date").value = date; searching = $("search").value = ""; act(async () => {}); };
+const shift = n => { const d = new Date($("date").value + "T12:00Z"); d.setUTCDate(d.getUTCDate() + n); go(d.toISOString().slice(0, 10)); };
+$("prev").onclick = () => shift(-1); $("next").onclick = () => shift(1);
+$("today").onclick = () => go(today); $("date").onchange = e => go(e.target.value || today);
+$("find").onsubmit = e => { e.preventDefault(); searching = $("search").value.trim(); act(async () => {}); };
+$("off").onsubmit = e => {
+  e.preventDefault();
+  act(() => api("day-off", { doctor: $("doctor").value, date: $("offdate").value, off: true }),
+    r => r.still_booked ? `Day off saved. ${r.still_booked} patients are still booked that day. Call them to move.` : "Day off saved.");
+};
+act(async () => {});
+setInterval(() => { if (!document.hidden) load().catch(() => {}); }, 30000);  // new bookings appear by themselves
+</script>
+</body>
+</html>

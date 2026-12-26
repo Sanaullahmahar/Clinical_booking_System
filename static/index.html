@@ -1,0 +1,168 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Dental clinic</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Figtree:wght@400;600&family=Gabarito:wght@500;700&display=swap">
+<style>
+  :root { --ink:#3a1020; --action:#8e1b3a; --gum:#f6c3c8; --gumdeep:#ec9fa8; --mint:#d3eee1; --line:#e3cdd1; --muted:#75525c; }
+  * { box-sizing:border-box; }
+  html { scroll-behavior:smooth; }
+  body { margin:0; color:var(--ink); background:#fff; font:17px/1.6 Figtree, system-ui, sans-serif; }
+  h1, h2, h3, .brand { font-family:Gabarito, Figtree, system-ui, sans-serif; line-height:1.1; margin:0; }
+  h2 { font-size:clamp(28px, 4vw, 38px); margin-bottom:28px; }
+  a { color:inherit; }
+  .wrap { max-width:1120px; margin:auto; padding-inline:24px; }
+  :focus-visible { outline:3px solid #1f7a5a; outline-offset:3px; }
+
+  .hero { background:var(--gum); }
+  .bar { display:flex; align-items:center; gap:28px; padding-block:20px; }
+  .brand { font-size:22px; font-weight:700; margin-right:auto; }
+  .bar a { text-decoration:none; }
+  .bar a:hover { text-decoration:underline; }
+  .pitch { display:grid; grid-template-columns:1.25fr 1fr; gap:24px 64px; align-items:end; padding-block:56px 48px; }
+  h1 { font-size:clamp(42px, 6.6vw, 80px); font-weight:700; letter-spacing:-.02em; text-wrap:balance; }
+  .pitch p { margin:0 0 20px; font-size:19px; max-width:40ch; }
+  .main { font:inherit; font-weight:600; color:#fff; background:var(--action); border:0; border-radius:8px; padding:13px 22px; cursor:pointer; }
+
+  /* The board: each free time is a tooth set in the gum line */
+  .board { display:grid; }
+  .line { display:grid; grid-template-columns:250px 1fr; gap:24px; align-items:center; border-top:2px solid var(--gumdeep); padding-block:18px; }
+  .line h3 { font-size:21px; }
+  .line p { margin:2px 0 0; font-size:16px; line-height:1.4; }
+  .teeth { display:flex; gap:5px; flex-wrap:wrap; }
+  .tooth { font:600 17px Figtree, system-ui, sans-serif; color:var(--ink); background:#fff; border:0; width:104px; height:72px; border-radius:16px 16px 34px 34px / 14px 14px 44px 44px; padding-bottom:8px; cursor:pointer; box-shadow:inset 0 -5px 0 #f3e3e5; }
+  .tooth:hover { background:var(--mint); box-shadow:inset 0 -5px 0 #a9d9c3; }
+
+  section { padding-block:80px 0; }
+  .prices { width:100%; border-collapse:collapse; }
+  .prices td { border-top:1px solid var(--line); padding:18px 16px 18px 0; vertical-align:baseline; }
+  .prices td:first-child { font:500 21px Gabarito, Figtree, sans-serif; }
+  .prices td:nth-child(n+3) { white-space:nowrap; }
+  .prices td:last-child { text-align:right; padding-right:0; }
+  .link { font:inherit; font-weight:600; color:var(--action); background:none; border:0; padding:4px 0; cursor:pointer; text-decoration:underline; text-underline-offset:4px; }
+  .muted { color:var(--muted); }
+  .people { display:grid; grid-template-columns:repeat(auto-fit, minmax(270px, 1fr)); gap:40px; }
+  .people h3 { font-size:24px; }
+  .people p { margin:4px 0 14px; }
+  dl { margin:0; display:grid; grid-template-columns:auto 1fr; gap:4px 16px; font-size:16px; }
+  dd { margin:0; }
+  .visit { display:grid; grid-template-columns:1fr 1.4fr; gap:64px; }
+  .visit p { margin:0 0 12px; }
+  details { border-top:1px solid var(--line); padding-block:16px; }
+  details:last-child { border-bottom:1px solid var(--line); }
+  summary { font-weight:600; cursor:pointer; }
+  details p { margin:10px 0 0; max-width:62ch; }
+  footer { margin-top:88px; border-top:1px solid var(--line); padding-block:28px 96px; font-size:15px; color:var(--muted); }
+  footer .wrap { display:flex; justify-content:space-between; gap:12px 32px; flex-wrap:wrap; }
+  @media (max-width:760px) {
+    .bar a:not(.keep) { display:none; }
+    .pitch, .line, .visit { grid-template-columns:1fr; }
+    .pitch { padding-block:28px 36px; }
+    .line { gap:12px; }
+    .teeth { flex-wrap:nowrap; overflow-x:auto; margin-inline:-24px; padding:4px 24px; }
+    .tooth { flex:none; }
+    .prices tr { display:grid; grid-template-columns:1fr auto; border-top:1px solid var(--line); padding-block:14px; gap:2px 16px; }
+    .prices td { border:0; padding:0; text-align:left; }
+    .prices td:nth-child(2) { grid-column:1/-1; grid-row:2; }
+    .prices td:nth-child(3) { grid-row:3; }
+    .prices td:nth-child(4) { grid-row:1; grid-column:2; }
+    .prices td:last-child { grid-row:3; }
+    section { padding-top:60px; }
+    .visit { gap:36px; }
+  }
+  @media (prefers-reduced-motion:reduce) { html { scroll-behavior:auto; } }
+</style>
+</head>
+<body>
+<header class="hero">
+  <div class="wrap">
+    <nav class="bar">
+      <span class="brand" data-text="name"></span>
+      <a href="#services">Services and prices</a><a href="#doctors">Doctors</a><a href="#visit">Visit us</a>
+      <a class="keep" href="#" id="mine">My booking</a>
+    </nav>
+    <div class="pitch">
+      <h1 data-text="headline"></h1>
+      <div><p data-text="intro"></p><button class="main" id="book">Book a visit</button></div>
+    </div>
+    <div class="board" id="board" aria-label="Next free appointments"></div>
+  </div>
+</header>
+<main class="wrap">
+  <section id="services"><h2>Services and prices</h2><table class="prices"><tbody id="prices"></tbody></table></section>
+  <section id="doctors"><h2>Who you'll see</h2><div class="people" id="people"></div></section>
+  <section id="visit" class="visit">
+    <div><h2>Visit us</h2><p data-text="address"></p><p>Call <span data-text="phone"></span></p></div>
+    <div><h2>Before you come</h2><div id="faqs"></div></div>
+  </section>
+</main>
+<footer><div class="wrap"><span data-text="name"></span><span data-text="footer_note"></span></div></footer>
+
+<script src="/widget.js"></script>
+<script>
+const $ = id => document.getElementById(id);
+const el = (tag, cls, text) => {
+  const n = document.createElement(tag);
+  if (cls) n.className = cls;
+  if (text) n.textContent = text;
+  return n;
+};
+const clock = t => new Date("2000-01-01T" + t).toLocaleTimeString("en-US", { hour: "numeric", minute: "2-digit" });
+const day = d => new Date(d + "T00:00").toLocaleDateString("en-GB", { weekday: "long", day: "numeric", month: "long" });
+const book = want => ClinicChat.open({ tab: "book", ...want });
+
+$("book").onclick = () => book();
+$("mine").onclick = e => { e.preventDefault(); ClinicChat.open({ tab: "mine" }); };
+
+async function loadBoard() {
+  const res = await fetch("/api/board");
+  if (!res.ok) return;
+  $("board").replaceChildren(...(await res.json()).map(d => {
+    const line = el("div", "line"), who = el("div"), teeth = el("div", "teeth");
+    who.append(el("h3", "", d.doctor), el("p", "", `${d.service}, ${day(d.date)}`));
+    d.times.forEach(t => {
+      const b = el("button", "tooth", clock(t));
+      b.setAttribute("aria-label", `Book ${d.service} with ${d.doctor}, ${day(d.date)} at ${clock(t)}`);
+      b.onclick = () => book({ service: d.service, doctor: d.doctor, date: d.date, time: t });
+      teeth.append(b);
+    });
+    line.append(who, teeth);
+    return line;
+  }));
+}
+
+async function loadPage() {
+  const d = await (await fetch("/api/info")).json();
+  document.title = d.name;
+  document.querySelectorAll("[data-text]").forEach(n => n.textContent = d[n.dataset.text] || "");
+  $("prices").replaceChildren(...d.services.map(s => {
+    const row = el("tr"), last = el("td"), b = el("button", "link", "Book");
+    b.setAttribute("aria-label", "Book " + s.name);
+    b.onclick = () => book({ service: s.name });
+    last.append(b);
+    row.append(el("td", "", s.name), el("td", "muted", s.about), el("td", "muted", s.minutes + " min"), el("td", "", s.price), last);
+    return row;
+  }));
+  $("people").replaceChildren(...d.doctors.map(p => {
+    const box = el("div"), hours = el("dl");
+    Object.entries(p.hours).forEach(([w, shifts]) => {
+      if (shifts.length) hours.append(el("dt", "", w), el("dd", "muted", shifts.map(s => s.map(clock).join(" to ")).join(", ")));
+    });
+    box.append(el("h3", "", p.name), el("p", "", p.role), hours);
+    return box;
+  }));
+  $("faqs").replaceChildren(...d.faqs.map(f => {
+    const box = el("details");
+    box.append(el("summary", "", f.q), el("p", "muted", f.a));
+    return box;
+  }));
+}
+document.addEventListener("clinic:changed", loadBoard);  // a booked time leaves the board at once
+loadPage(); loadBoard();
+</script>
+</body>
+</html>
