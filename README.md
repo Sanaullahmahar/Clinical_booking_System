@@ -5,7 +5,8 @@ A clinic website, an AI chat receptionist and a staff dashboard in one Python ap
 **Live demo:** ADD-YOUR-LINK-HERE (free hosting: the first load can take about a minute)
 
 ![Clinic website](docs/website.png)
-![Staff dashboard with sample patients](docs/dashboard.png)
+<img width="1280" height="530" alt="image" src="https://github.com/user-attachments/assets/75d10961-3f0a-42c1-8ab1-6765eab19314" />
+
 
 **Problem:** clinics lose patients when nobody answers the phone.
 **Solution:** patients ask questions, book, move or cancel at any hour, in English or Roman Urdu.
